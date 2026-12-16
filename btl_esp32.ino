@@ -2,19 +2,16 @@
 #include <WiFi.h>
 #include <ESP_Mail_Client.h>
 
-// ====== CẤU HÌNH WI-FI (CHỈ DÙNG BĂNG TẦN 2.4GHz) ======
 #define WIFI_SSID     "WIFI_NAME"
 #define WIFI_PASSWORD "WIFI_PASSWORD"
 
-// ====== CẤU HÌNH GMAIL SMTP ======
 #define SMTP_HOST       "smtp.gmail.com"
 #define SMTP_PORT       465
 #define AUTHOR_EMAIL    "AUTHOR_EMAIL"
 #define AUTHOR_PASSWORD "AUTHOR_PASSWORD" // Mật khẩu ứng dụng 16 ký tự
 #define RECIPIENT_EMAIL "CLIENT_EMAIL"
 
-// ====== CẤU HÌNH PHẦN CỨNG ======
-const int ALARM_PIN = 13;                 // Chân D13 nối sau cầu phân áp từ chân 3 NE555
+const int ALARM_PIN = 13;                 
 const unsigned long COOLDOWN_MS = 30000;  // Giãn cách tối thiểu 30 giây giữa 2 lần gửi mail
 
 SMTPSession smtp;
@@ -62,7 +59,7 @@ bool sendAlertEmail() {
   config.login.password = AUTHOR_PASSWORD;
   config.login.user_domain = "";
 
-  // Đồng bộ giờ NTP (múi giờ Việt Nam GMT+7) để tránh lỗi SSL
+  // Đồng bộ giờ NTP (múi giờ Việt Nam GMT+7)
   config.time.ntp_server = F("pool.ntp.org,time.nist.gov");
   config.time.gmt_offset = 7;
   config.time.day_light_offset = 0;
@@ -81,7 +78,7 @@ bool sendAlertEmail() {
   message.text.charSet = "utf-8";
   message.text.transfer_encoding = Content_Transfer_Encoding::enc_7bit;
 
-  smtp.debug(0); // Đổi thành 1 nếu muốn xem log chi tiết quá trình SMTP
+  smtp.debug(0); 
   smtp.callback(smtpCallback);
 
   if (!smtp.connect(&config)) {
@@ -102,7 +99,7 @@ void setup() {
   Serial.begin(115200);
   delay(1000);
 
-  // Dùng INPUT (không dùng INPUT_PULLDOWN) để không làm lệch tỷ lệ cầu phân áp 10k/20k
+  
   pinMode(ALARM_PIN, INPUT);
 
   MailClient.networkReconnect(true);
@@ -114,7 +111,6 @@ void setup() {
 void loop() {
   int reading = digitalRead(ALARM_PIN);
 
-  // Phát hiện sườn lên (từ LOW chuyển sang HIGH khi NE555 bắt đầu kích)
   if (reading == HIGH && lastAlarmState == LOW) {
     delay(150); // Chống nhiễu xung thoáng qua từ cuộn dây rơ-le
 
